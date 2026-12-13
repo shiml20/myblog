@@ -2,9 +2,10 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, siteFor } from '../consts';
+const { zh, lang, description } = siteFor(Astro.url);
 
-const nowGroups = [
+const nowGroups = zh ? [
 	{
 		title: '正在研究',
 		items: ['Agentic Workflow 如何进入日常知识工作', '输入、判断、表达、反馈之间的闭环结构'],
@@ -17,13 +18,17 @@ const nowGroups = [
 		title: '长期主题',
 		items: ['生产关系', '工具复利', '个人操作系统'],
 	},
+] : [
+	{ title: 'Research', items: ['AI agents in everyday knowledge work', 'How input, judgment, writing, and feedback fit together'] },
+	{ title: 'Writing', items: ['Choosing what to read in the age of AI', 'Turning reusable thinking tools into a writing habit'] },
+	{ title: 'Longer-term interests', items: ['How work is organized', 'Tools that compound in value', 'Personal systems'] },
 ];
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={lang}>
 	<head>
-		<BaseHead title={`Now - ${SITE_TITLE}`} description="当前在做什么" />
+		<BaseHead title={`${zh ? '近况' : 'Now'} · ${SITE_TITLE}`} description={description} />
 		<style>
 			.lead {
 				margin: 0.4rem 0 1.2rem;
@@ -32,18 +37,9 @@ const nowGroups = [
 				line-height: 1.9;
 				color: rgb(var(--gray-dark));
 			}
-			.now-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-				gap: 1rem;
-				margin-top: var(--section-gap);
-			}
 			.now-card {
-				padding: 1.1rem;
-				border: 1px solid var(--hairline);
-				border-radius: 20px;
-				background: rgba(255, 250, 246, 0.74);
-				box-shadow: 0 12px 30px rgba(79, 43, 24, 0.05);
+				padding: 1.65rem 0;
+				border-top: 1px solid var(--hairline);
 			}
 			.now-card h2 {
 				margin: 0 0 0.65rem;
@@ -82,9 +78,9 @@ const nowGroups = [
 	<body>
 		<Header />
 		<main>
-			<h1>Now</h1>
+			<h1>{zh ? '近况' : 'Now'}</h1>
 			<p class="lead">
-				这个页面记录当前在推进的研究、写作与长期主题。它不是待办清单，而是站点的工作状态快照。
+				{zh ? '最近的研究、写作与长期兴趣。' : 'A snapshot of my research, writing, and longer-term interests.'}
 			</p>
 			<div class="now-grid">
 				{
@@ -98,7 +94,7 @@ const nowGroups = [
 					))
 				}
 			</div>
-			<p class="updated">更新时间：2026-05-09</p>
+			<p class="updated">{zh ? '更新于 2026 年 5 月 9 日' : 'Updated May 9, 2026'}</p>
 		</main>
 		<Footer />
 	</body>

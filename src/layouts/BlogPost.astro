@@ -5,15 +5,22 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { SITE_TITLE, siteFor } from '../consts';
+import { readingMinutes } from '../lib/posts';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = CollectionEntry<'blog'>['data'] & {
+	body?: string;
+	textLang: string;
+};
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags, body, textLang } = Astro.props;
+const { zh, lang, href } = siteFor(Astro.url);
 ---
 
-<html lang="zh-CN">
+<!doctype html>
+<html lang={lang}>
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={`${title} · ${SITE_TITLE}`} description={description} image={heroImage} />
 		<style>
 			/* Article page uses the global page width and the global H1 scale.
 			 * In-article hierarchy is delivered by .prose h2/h3 (global.css).
@@ -30,17 +37,23 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			.hero-image img {
 				display: block;
 				width: 100%;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+				max-height: 350px;
+				object-fit: contain;
+				border-radius: 6px;
 			}
 			.title-block {
-				margin: 0 0 var(--section-gap);
+				margin: 0 0 1.8rem;
 				padding-bottom: 1.4rem;
 				border-bottom: 1px solid var(--hairline-soft);
 			}
 			.title-block h1 {
-				margin: 0 0 0.6rem;
+				margin: .8rem 0 1.2rem;
+				text-wrap: balance;
 			}
+			.back, .topic { font-size: .925rem; text-decoration: none; }
+			.back:hover, .topic:hover { text-decoration: underline; }
+			.back { display: inline-block; margin-bottom: 3rem; }
+			.summary { margin: 0 0 1.35rem; font-size: 1.08rem; }
 			.date {
 				margin: 0;
 				color: rgb(var(--gray));
@@ -71,28 +84,32 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 		<Header />
 		<main>
 			<article>
-				{heroImage && (
-					<div class="hero-image">
-						<Image width={1020} height={510} src={heroImage} alt="" />
-					</div>
-				)}
 				<header class="title-block">
-					<h1>{title}</h1>
+					{tags[0] && <a class="topic" href={`${href('blog/')}?topic=${encodeURIComponent(tags[0])}`}>{tags[0]}</a>}
+					<h1 lang={textLang}>{title}</h1>
+					{description && <p class="summary" lang={textLang}>{description}</p>}
 					<p class="date">
-						<FormattedDate date={pubDate} />
+						<FormattedDate date={pubDate} locale={lang} /> · {readingMinutes(body)} {zh ? '分钟' : 'min read'}
+						{textLang !== lang && (zh ? ' · 暂仅提供英文原文' : ' · Available in Chinese only')}
 					</p>
 					{
 						updatedDate && (
 							<p class="last-updated-on">
-								更新于 <FormattedDate date={updatedDate} />
+								{zh ? '更新于' : 'Updated'} <FormattedDate date={updatedDate} locale={lang} />
 							</p>
 						)
 					}
 				</header>
-				<div class="prose">
+				{heroImage && (
+					<div class="hero-image">
+						<Image width={720} src={heroImage} alt="" />
+					</div>
+				)}
+				<div class="prose" lang={textLang}>
 					<slot />
 				</div>
 			</article>
+			<a class="back" href={href('blog/')}>← {zh ? '浏览全部文章' : 'All essays'}</a>
 		</main>
 		<Footer />
 		<script>

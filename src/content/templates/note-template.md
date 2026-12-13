@@ -1,7 +1,7 @@
 ---
 title: ''
 description: ''
-pubDate: 'May 09 2026'
+pubDate: '2026-05-09'
 tags:
   - 短笔记
 draft: true

@@ -1,46 +1,44 @@
 ---
-name: 熵减心流
-description: 中文长文写作与方法论沉淀博客
+name: Minglei Shi
+description: 英文优先的双语个人写作站点
 colors:
-  accent: "#A14A2A"
-  accent-dark: "#7E351F"
-  accent-warm: "#C86A3D"
-  accent-wash: "#F3E8E2"
-  paper: "#F8F3EE"
-  text-primary: "#2f3236"
-  text-strong: "#1a1b1d"
-  border-soft: "#E8D8CE"
+  accent: "#A23F25"
+  accent-dark: "#742E1C"
+  paper: "#FCFBF8"
+  text-primary: "#35383C"
+  text-strong: "#1C2126"
+  border-soft: "#D9D8D2"
 typography:
   home-display:
-    fontFamily: "PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif"
-    fontSize: "clamp(3.5rem, 9vw, 5.75rem)"
-    fontWeight: 800
-    lineHeight: 0.98
+    fontFamily: "Iowan Old Style, Georgia, Source Han Serif SC, Noto Serif SC, Songti SC, serif"
+    fontSize: "clamp(2.5rem, 6vw, 3.75rem)"
+    fontWeight: 500
+    lineHeight: 1.22
   page-h1:
     fontFamily: "PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif"
-    fontSize: "clamp(2.25rem, 4.2vw, 3.25rem)"
-    fontWeight: 760
-    lineHeight: 1.08
+    fontSize: "clamp(2rem, 4.2vw, 3rem)"
+    fontWeight: 680
+    lineHeight: 1.22
   section-h2:
     fontFamily: "PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif"
     fontSize: "clamp(1.5rem, 2.4vw, 2rem)"
-    fontWeight: 720
+    fontWeight: 680
     lineHeight: 1.3
   item-h3:
     fontFamily: "PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif"
-    fontSize: "1.125rem"
+    fontSize: "clamp(1.45rem, 2.3vw, 1.95rem)"
     fontWeight: 600
     lineHeight: 1.35
   body:
     fontFamily: "Source Han Serif SC, Noto Serif SC, Songti SC, STSong, PMingLiU, serif"
-    fontSize: "20px"
+    fontSize: "clamp(1.0625rem, 1.55vw, 1.1875rem)"
     fontWeight: 400
     lineHeight: 1.95
   excerpt:
-    fontFamily: "Source Han Serif SC, Noto Serif SC, Songti SC, STSong, PMingLiU, serif"
-    fontSize: "0.9375rem"
+    fontFamily: "Avenir Next, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Microsoft YaHei, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.8
   caption:
     fontFamily: "PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif"
     fontSize: "0.875rem"
@@ -73,8 +71,8 @@ spacing:
   list-gap: "1.4rem"
   section-gap: "2.4rem"
   page-padding-y: "3rem"
-  page-width: "760px"
-  home-width: "1180px"
+  page-width: "720px"
+  home-width: "960px"
 components:
   nav-link:
     textColor: "{colors.text-strong}"
@@ -86,14 +84,22 @@ components:
   meta-line:
     textColor: "{colors.text-primary}"
     typography: "{typography.meta}"
-  chip:
-    textColor: "{colors.accent-dark}"
-    typography: "{typography.meta}"
-    rounded: "999px"
-    padding: "0.2rem 0.6rem"
 ---
 
-# Design System: 熵减心流
+# Design System: Minglei Shi
+
+## 当前版：以最新文章为入口
+
+参考 [Epoch AI Latest](https://epoch.ai/latest) 的阅读顺序。读者可以在首屏看到最近写了什么，也可以沿着同一主题回看旧文。
+
+- 默认英语，中文位于 `/zh/`。作者署名与语言切换留在导航栏，切换时保留当前页面。用纸白色、墨色衬线字和小面积朱红色引导阅读。
+- 首页和归档共享 `PostIndex.astro`。主题和搜索跟随页标题，文章使用单栏列表和细线分隔，无通栏宣传图。灵感来源放在页脚。
+- 首页条目包含日期、主题、标题、摘要和阅读时长。封面可选，缺图时让文字自然展开。每次显示 8 篇，筛选作用于全部公开文章。
+- 归档按年分组，不加载封面。文章详情页先展示标题与摘要，再展示插图。正文使用中文衬线字体，宽度不超过 720px。
+- 排版参数以 `src/styles/global.css` 和组件局部样式为准。文章数据来自 `src/content/blog/`，不要为了填充版面把草稿放进索引。
+
+<details>
+<summary>旧版设计记录：暖色工作流首页（已停用，不作为现行约束）</summary>
 
 ## 1. Overview
 
@@ -242,3 +248,5 @@ components:
 - **Don't** 用"科技蓝紫渐变 + 玻璃拟态 + 发光描边"的 AI 模板视觉。
 - **Don't** 使用夸张动效抢夺正文注意力。
 - **Don't** 在列表里使用虚线分隔，违反 The No-Segmented-Rule。
+
+</details>

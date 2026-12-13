@@ -1,19 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
+import { postsFor } from '../lib/posts';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE, toInternalPath } from '../consts';
+import { SITE_TITLE, siteFor } from '../consts';
+const { zh, lang, description, href } = siteFor(Astro.url);
 
-const posts = (await getCollection('blog'))
-	.filter((post) => !post.data.draft)
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-const tagMap = new Map();
-for (const post of posts) {
-	for (const tag of post.data.tags) {
+const posts = await postsFor(zh);
+const tagMap = new Map<string, typeof posts>();
+for (const entry of posts) {
+	for (const tag of new Set(entry.post.data.tags)) {
 		const list = tagMap.get(tag) ?? [];
-		list.push(post);
+		list.push(entry);
 		tagMap.set(tag, list);
 	}
 }
@@ -22,9 +20,9 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={lang}>
 	<head>
-		<BaseHead title={`主题 - ${SITE_TITLE}`} description="按主题聚合内容" />
+		<BaseHead title={`${zh ? '主题' : 'Topics'} · ${SITE_TITLE}`} description={description} />
 		<style>
 			.intro {
 				margin: 0.4rem 0 var(--section-gap);
@@ -33,17 +31,9 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
 				font-size: clamp(1rem, 1.6vw, 1.15rem);
 				line-height: 1.85;
 			}
-			.groups {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-				gap: 1rem;
-			}
 			.group {
-				padding: 1.15rem;
-				border: 1px solid var(--hairline);
-				border-radius: 20px;
-				background: rgba(255, 250, 246, 0.72);
-				box-shadow: 0 12px 30px rgba(79, 43, 24, 0.05);
+				padding: 1.65rem 0;
+				border-top: 1px solid var(--hairline);
 			}
 			.group h2 {
 				margin: 0;
@@ -75,7 +65,7 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
 			.group li a:hover {
 				color: var(--accent-dark);
 				text-decoration: underline;
-				text-decoration-color: rgba(161, 74, 42, 0.4);
+				text-decoration-color: var(--accent);
 			}
 			.empty {
 				color: rgb(var(--gray-dark));
@@ -87,21 +77,21 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
 	<body>
 		<Header />
 		<main>
-			<h1>主题索引</h1>
-			<p class="intro">把长文按主题组织，方便未来持续迭代同一条思考线。</p>
+			<h1>{zh ? '主题' : 'Topics'}</h1>
+			<p class="intro">{zh ? '按主题浏览已发表的文章。' : 'Browse essays by subject.'}</p>
 			{
 				tags.length === 0 ? (
-					<p class="empty">目前还没有标签，先在文章 frontmatter 里添加 tags 字段即可。</p>
+					<p class="empty">{zh ? '暂时没有公开主题。' : 'No topics yet.'}</p>
 				) : (
 					<div class="groups">
 						{tags.map(([tag, taggedPosts]) => (
 							<section class="group">
 								<h2>#{tag}</h2>
-								<p class="count">{taggedPosts.length} 篇</p>
+								<p class="count">{taggedPosts.length} {zh ? '篇' : taggedPosts.length === 1 ? 'essay' : 'essays'}</p>
 								<ul>
-									{taggedPosts.map((post) => (
+									{taggedPosts.map(({ post, slug }) => (
 										<li>
-											<a href={toInternalPath(`/blog/${post.id}/`)} data-astro-prefetch>
+											<a href={href(`blog/${slug}/`)} data-astro-prefetch>
 												{post.data.title}
 											</a>
 										</li>

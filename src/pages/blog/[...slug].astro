@@ -1,22 +1,21 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { postsFor } from '../../lib/posts';
 
 export async function getStaticPaths() {
-	const all = await getCollection('blog');
-	// 生产环境不输出草稿页面（无 URL、不进 sitemap）；本地 dev 仍可打开草稿预览。
-	const posts = import.meta.env.DEV ? all : all.filter((post) => !post.data.draft);
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
+	const posts = await postsFor(false, import.meta.env.DEV);
+	return posts.map((entry) => ({
+		params: { slug: entry.slug },
+		props: entry,
 	}));
 }
-type Props = CollectionEntry<'blog'>;
+type Props = Awaited<ReturnType<typeof postsFor>>[number];
 
-const post = Astro.props;
+const { post, lang } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} body={post.body} textLang={lang}>
 	<Content />
 </BlogPost>

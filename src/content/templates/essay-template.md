@@ -1,15 +1,10 @@
 ---
-
-## title: ''
-
+title: ''
 description: ''
-pubDate: 'May 09 2026'
-updatedDate:
-tags:
-
-- AI工作流
-series:
+pubDate: '2026-05-09'
+tags: []
 draft: true
+---
 
 ## 问题定义
 

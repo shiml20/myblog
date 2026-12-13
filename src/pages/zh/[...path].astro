@@ -1,0 +1,23 @@
+---
+import Home from '../index.astro';
+import Archive from '../blog/index.astro';
+import Article from '../blog/[...slug].astro';
+import About from '../about.astro';
+import Now from '../now.astro';
+import Themes from '../themes.astro';
+import { postsFor } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await postsFor(true, import.meta.env.DEV);
+	return [
+		...[undefined, 'blog', 'about', 'now', 'themes'].map(path => ({ params: { path } })),
+		...posts.map(entry => ({ params: { path: `blog/${entry.slug}` }, props: { entry } })),
+	];
+}
+
+interface Props { entry?: Awaited<ReturnType<typeof postsFor>>[number] }
+const { entry } = Astro.props;
+const pages = { blog: Archive, about: About, now: Now, themes: Themes };
+const Page = pages[Astro.params.path as keyof typeof pages] ?? Home;
+---
+{entry ? <Article {...entry} /> : <Page />}

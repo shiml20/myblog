@@ -1,33 +1,21 @@
 @import 'katex/dist/katex.min.css';
 
 :root {
-	--accent: #a14a2a;
-	--accent-dark: #7e351f;
-	--accent-warm: #c86a3d;
-	--accent-wash: #f3e8e2;
-	--accent-soft: rgba(161, 74, 42, 0.12);
-	--black: 26, 27, 29;
-	--gray: 98, 102, 109;
-	--gray-light: 232, 216, 206;
-	--gray-dark: 47, 50, 54;
-	--paper: #f8f3ee;
-	--surface: #fffaf6;
-	--surface-strong: #fff;
-	--box-shadow: 0 22px 60px rgba(79, 43, 24, 0.11);
+	--accent: #a23f25;
+	--accent-dark: #742e1c;
+	--accent-warm: var(--accent);
+	--black: 28, 33, 38;
+	--ink: rgb(var(--black));
+	--gray: 97, 98, 98;
+	--gray-dark: 53, 56, 60;
+	--paper: #fcfbf8;
+	--surface: #f3f1ec;
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	--font-serif-zh:
-		'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong',
+		'Iowan Old Style', Georgia, 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong',
 		'PMingLiU', serif;
-	/* Homepage / brand display: loaded via BaseHead (Noto Serif SC). */
-	--font-display-zh:
-		'Noto Serif SC', 'Source Han Serif SC', 'Noto Serif CJK SC',
-		'Songti SC', 'STSong', serif;
-	/* Hero English: Latin serif, pairs with Noto Serif SC for CJK */
-	--font-hero-en:
-		'Source Serif 4', 'Noto Serif', 'Iowan Old Style', 'Palatino Linotype',
-		Georgia, 'Times New Roman', serif;
 	--font-sans-zh:
-		'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
+		'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
 		'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
 	--font-code:
 		'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas,
@@ -39,8 +27,7 @@
 	 * Long-form prose body copy (.prose) gets its own slightly larger
 	 * heading scale below, since article sections need stronger hierarchy.
 	 */
-	--text-display: clamp(3.5rem, 9vw, 5.75rem);
-	--text-h1: clamp(2.25rem, 4.2vw, 3.25rem);
+	--text-h1: clamp(2rem, 4.2vw, 3rem);
 	--text-h2: clamp(1.5rem, 2.4vw, 2rem);
 	--text-h3: 1.125rem;
 	--text-h4: 1rem;
@@ -48,32 +35,29 @@
 	--text-excerpt: 0.9375rem;
 	--text-caption: 0.875rem;
 	--text-meta: 0.8125rem;
-	--weight-heading: 760;
+	--weight-heading: 680;
 	--weight-item-title: 600;
 
 	/* Page chrome */
-	--page-width: 760px;
-	--home-width: 1180px;
+	--page-width: 720px;
+	--wide: min(960px, 100% - clamp(2.25rem, 9vw, 8rem));
 	--page-padding-y: 3rem;
 	--list-gap: 1.4rem;
 	--section-gap: 2.4rem;
-	--hairline: rgba(161, 74, 42, 0.2);
-	--hairline-soft: rgba(161, 74, 42, 0.11);
+	--hairline: #d9d8d2;
+	--hairline-soft: #e9e7e2;
 }
 body {
-	font-family: var(--font-serif-zh);
+	font-family: var(--font-sans-zh);
 	margin: 0;
 	padding: 0;
 	text-align: left;
-	background:
-		radial-gradient(circle at 12% 6%, rgba(200, 106, 61, 0.13), transparent 30rem),
-		linear-gradient(135deg, rgba(243, 232, 226, 0.76), rgba(248, 243, 238, 0.98) 34%),
-		var(--paper);
+	background: var(--paper);
 	word-wrap: break-word;
 	overflow-wrap: break-word;
 	color: rgb(var(--gray-dark));
-	font-size: 20px;
-	line-height: 1.95;
+	font-size: 1.125rem;
+	line-height: 1.7;
 	font-feature-settings: 'liga' 1, 'kern' 1;
 	text-rendering: optimizeLegibility;
 }
@@ -82,6 +66,11 @@ main {
 	max-width: calc(100% - 2em);
 	margin: auto;
 	padding: var(--page-padding-y) 1em;
+}
+main.listing {
+	width: var(--wide);
+	max-width: none;
+	padding: clamp(1.5rem, 3vw, 2.75rem) 0 5rem;
 }
 
 /* === Global heading scale ===
@@ -101,10 +90,13 @@ h6 {
 	font-family: var(--font-sans-zh);
 	font-weight: var(--weight-heading);
 }
+h1, h2, h3 {
+	font-family: var(--font-serif-zh);
+}
 h1 {
 	font-size: var(--text-h1);
-	line-height: 1.08;
-	letter-spacing: -0.04em;
+	line-height: 1.22;
+	letter-spacing: -.015em;
 }
 h2 {
 	font-size: var(--text-h2);
@@ -140,7 +132,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-	outline: 2px solid rgba(161, 74, 42, 0.62);
+	outline: 2px solid var(--accent);
 	outline-offset: 2px;
 	border-radius: 6px;
 }
@@ -152,8 +144,19 @@ p {
  * Prose lives inside BlogPost.astro. Section headings can be a touch larger
  * than the global UI scale because they structure 1k–10k word reading.
  */
+.prose {
+	font-size: clamp(1.0625rem, 1.55vw, 1.1875rem);
+	line-height: 1.95;
+	overflow-wrap: anywhere;
+}
+.prose:lang(en) { line-height: 1.75; font-size: clamp(1.125rem, 1.6vw, 1.3rem); }
+.prose :is(ul, ol) { padding-inline-start: 1.45em; }
+.prose li { margin: .35em 0; }
+.prose li::marker { color: var(--accent); }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; }
+.prose :is(td, th) { padding: .4em .75em; border-bottom: 1px solid var(--hairline); }
 .prose p {
-	margin-bottom: 1.6em;
+	margin-bottom: 1.3em;
 	text-wrap: pretty;
 }
 .prose h2 {
@@ -175,7 +178,7 @@ p {
 }
 .prose a {
 	text-decoration: underline;
-	text-decoration-color: rgba(161, 74, 42, 0.45);
+	text-decoration-color: var(--accent);
 }
 .prose a:hover {
 	text-decoration-color: var(--accent-dark);
@@ -197,7 +200,7 @@ img {
 }
 code {
 	padding: 2px 5px;
-	background-color: rgba(161, 74, 42, 0.08);
+	background-color: var(--surface);
 	border-radius: 4px;
 	font-size: 0.88em;
 	font-family: var(--font-code);
@@ -205,8 +208,8 @@ code {
 pre {
 	padding: 1.5em;
 	border-radius: 10px;
-	border: 1px solid rgba(161, 74, 42, 0.15);
-	box-shadow: var(--box-shadow);
+	border: 1px solid var(--hairline);
+	overflow-x: auto;
 }
 pre > code {
 	all: unset;
@@ -216,8 +219,8 @@ pre > code {
 	margin: 2.4em 0;
 	padding: 1.25em;
 	border-radius: 10px;
-	background: var(--surface-strong);
-	border: 1px solid rgba(161, 74, 42, 0.18);
+	background: var(--paper);
+	border: 1px solid var(--hairline);
 	overflow-x: auto;
 }
 blockquote {

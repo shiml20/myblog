@@ -4,15 +4,16 @@ interface Props {
 	locale?: string;
 }
 
-const { date, locale = 'zh-CN' } = Astro.props;
+const { date, locale = 'en' } = Astro.props;
 ---
 
 <time datetime={date.toISOString()}>
 	{
 		date.toLocaleDateString(locale, {
 			year: 'numeric',
-			month: '2-digit',
-			day: '2-digit',
+			month: 'short',
+			day: 'numeric',
+			timeZone: 'UTC',
 		})
 	}
 </time>

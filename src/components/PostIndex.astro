@@ -1,0 +1,190 @@
+---
+import { Image } from 'astro:assets';
+import { siteFor } from '../consts';
+import { postsFor, readingMinutes } from '../lib/posts';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props { archive?: boolean }
+const { archive = false } = Astro.props;
+const { zh, lang, href } = siteFor(Astro.url);
+const posts = await postsFor(zh);
+const topics = new Map<string, number>();
+const groups = new Map<string, typeof posts>();
+for (const entry of posts) {
+	const { post } = entry;
+	for (const tag of new Set(post.data.tags)) topics.set(tag, (topics.get(tag) ?? 0) + 1);
+	const group = archive ? String(post.data.pubDate.getUTCFullYear()) : '';
+	if (!groups.has(group)) groups.set(group, []);
+	groups.get(group)!.push(entry);
+}
+---
+
+<div class:list={['index', { archive }]}>
+	<div class="toolbar">
+		<h1>{archive ? (zh ? '归档' : 'Archive') : (zh ? '随笔' : 'Essays')}</h1>
+		<form id="topics" role="search">
+			<select name="topic" aria-label={zh ? '文章主题' : 'Topic'}>
+				<option value="">{zh ? '全部主题' : 'All topics'}</option>
+				{[...topics].map(([topic, count]) => (
+					<option value={topic}>{topic} ({count})</option>
+				))}
+			</select>
+			<input type="search" id="post-search" name="q" aria-label={zh ? '搜索文章' : 'Search essays'}
+				placeholder={zh ? '搜索文章' : 'Search'} />
+		</form>
+	</div>
+	<div class="results">
+		<p class="sr-only" role="status" id="result-count"></p>
+		{[...groups].map(([heading, entries]) => (
+			<section class="group">
+				{heading && <h2>{heading}</h2>}
+				{entries.map(({ post: { data, body }, slug, lang: textLang }) => (
+					<article data-tags={JSON.stringify(data.tags)}
+						data-search={[data.title, data.description, data.series, ...data.tags].join(' ')}>
+						<a href={href(`blog/${slug}/`)}>
+							<div class="summary">
+								<div class="meta">
+									{(data.series || data.tags[0]) && <span>{data.series || data.tags[0]}</span>}
+									<FormattedDate date={data.pubDate} locale={lang} />
+									{!archive && ` · ${readingMinutes(body)} ${zh ? '分钟' : 'min read'}`}
+									{textLang !== lang && (zh ? ' · 英文' : ' · Chinese')}
+								</div>
+								{archive ? <h3 lang={textLang}>{data.title}</h3> : <h2 lang={textLang}>{data.title}</h2>}
+								{!archive && data.description && <p lang={textLang}>{data.description}</p>}
+							</div>
+							{!archive && data.heroImage && (
+								<Image src={data.heroImage} alt="" width={540} class="thumbnail" />
+							)}
+						</a>
+					</article>
+				))}
+			</section>
+		))}
+		{!posts.length && <p>{zh ? '还没有公开文章。' : 'No essays yet.'}</p>}
+		{!archive && <button id="more" type="button" hidden>{zh ? '显示更多文章 ↓' : 'More essays ↓'}</button>}
+		<div id="empty" hidden>
+			<p>{zh ? '没有符合条件的文章。' : 'No matching essays.'}</p>
+			<button type="button">{zh ? '清除搜索与筛选' : 'Clear filters'}</button>
+		</div>
+	</div>
+</div>
+
+<script>
+	const search = document.querySelector<HTMLInputElement>('#post-search')!;
+	const topics = document.querySelector<HTMLFormElement>('#topics')!;
+	const empty = document.querySelector<HTMLElement>('#empty')!;
+	const more = document.querySelector<HTMLButtonElement>('#more');
+	const pageSize = 8;
+	let limit = more ? pageSize : Infinity;
+	const status = document.querySelector<HTMLElement>('#result-count')!;
+	const url = new URL(location.href);
+	const articles = Array.from(document.querySelectorAll<HTMLElement>('article[data-tags]'), (node) => ({
+		node, tags: JSON.parse(node.dataset.tags!) as string[], text: node.dataset.search!.toLowerCase(),
+	}));
+
+	function filter(updateUrl = true, resetLimit = true) {
+		if (more && resetLimit) limit = pageSize;
+		const query = search.value.trim().toLowerCase();
+		const topic = String(new FormData(topics).get('topic') || '');
+		let count = 0;
+		for (const { node, tags, text } of articles) {
+			const matches = text.includes(query) && (!topic || tags.includes(topic));
+			if (matches) count++;
+			node.hidden = !matches || count > limit;
+		}
+		if (more) more.hidden = count <= limit;
+		for (const group of document.querySelectorAll<HTMLElement>('.group')) {
+			group.hidden = !group.querySelector('article:not([hidden])');
+		}
+		status.textContent = document.documentElement.lang === 'en' ? `Results: ${count}` : `找到 ${count} 篇文章`;
+		empty.hidden = count !== 0 || !articles.length;
+		if (updateUrl) {
+			for (const [key, value] of [['q', search.value.trim()], ['topic', topic]]) {
+				if (value) url.searchParams.set(key, value);
+				else url.searchParams.delete(key);
+			}
+			history.replaceState(history.state, '', url);
+		}
+	}
+
+	search.value = url.searchParams.get('q') ?? '';
+	for (const option of topics.querySelectorAll('option')) {
+		if (option.value === url.searchParams.get('topic')) option.selected = true;
+	}
+	search.form!.addEventListener('submit', (event) => {
+		event.preventDefault();
+		filter();
+		document.querySelector('.results')?.scrollIntoView({ block: 'nearest' });
+	});
+	search.addEventListener('input', () => filter());
+	topics.querySelector('select')!.addEventListener('change', () => filter());
+	more?.addEventListener('click', () => {
+		const nextIndex = limit;
+		limit += pageSize;
+		filter(false, false);
+		document.querySelectorAll<HTMLAnchorElement>('article:not([hidden]) > a')[nextIndex]?.focus();
+	});
+	empty.querySelector('button')!.addEventListener('click', () => {
+		search.value = '';
+		topics.reset();
+		filter();
+		search.focus();
+	});
+	filter(false);
+</script>
+
+<style>
+	.toolbar, form { display: flex; align-items: center; gap: 1rem; }
+	.toolbar { justify-content: space-between; flex-wrap: wrap; padding: 1rem 0 1.6rem; }
+	h1 { font-weight: 500; font-size: clamp(2.5rem, 6vw, 3.75rem); margin: 0; }
+	input, select {
+		background: transparent;
+		border: 0;
+		padding: .5rem 0;
+		color: rgb(var(--gray));
+		font: inherit;
+		font-size: .95rem;
+		min-height: 44px;
+	}
+	select { max-width: min(40vw, 13rem); cursor: pointer; }
+	input { width: min(36vw, 10rem); border-bottom: 1px solid var(--hairline); }
+	input::placeholder { color: rgb(var(--gray)); }
+	.group + .group { margin-top: 2.8rem; }
+	button { color: var(--accent); font-size: .925rem; }
+	button:hover { text-decoration: underline; }
+	article { border-top: 1px solid var(--hairline); }
+	article a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: clamp(1.5rem, 3vw, 3rem);
+		padding: 2rem 0;
+		color: inherit;
+		text-decoration: none;
+	}
+	.summary { min-width: 0; max-width: 38em; }
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .6rem;
+		color: rgb(var(--gray));
+		font-size: .875rem;
+	}
+	.meta span { color: var(--accent); font-weight: 550; }
+	.meta span::after { content: '·'; margin-left: .6rem; color: rgb(var(--gray)); }
+	.summary :is(h2,h3) { font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.25; margin: .75rem 0; font-weight: 600; }
+	article a:hover :is(h2,h3) { color: var(--accent); }
+	.summary p { font-size: 1rem; line-height: 1.8; margin: 0; }
+	.thumbnail { width: 29%; flex: none; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
+	.archive article a { padding: 1.25rem 0; }
+	.archive .summary h3 { font-size: 1.35rem; margin: .3rem 0 0; }
+	button { cursor: pointer; border: none; background: none; padding: 0; font-family: inherit; }
+	#more { margin-top: 1.25rem; min-height: 44px; }
+	@media (max-width: 560px) {
+		form { width: 100%; justify-content: space-between; }
+		.toolbar { padding: 0 0 .75rem; gap: .5rem; }
+		article a { align-items: stretch; flex-direction: column; gap: 1.25rem; padding: 1.5rem 0; }
+		.thumbnail { width: 100%; aspect-ratio: 2 / 1; }
+	}
+</style>

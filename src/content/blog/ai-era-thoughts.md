@@ -1,8 +1,8 @@
 ---
 title: 'AI 时代的思考方式'
-description: ''
-pubDate: 'May 10, 2026'
-heroImage: '../../assets/blog-placeholder-2.jpg'
+description: '把 AI 看作工具、身外化身，或是主动发起协作的一方，会怎样改变我们分配时间与注意力的方式？'
+pubDate: '2026-05-10'
+heroImage: '../../assets/thinking.svg'
 tags:
   - AI 与人的共生关系
 ---

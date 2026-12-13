@@ -1,6 +1,6 @@
-# 熵减心流 · 博客
+# Minglei Shi · Writing
 
-基于 [Astro](https://astro.build/) 的静态个人站点：中文长文、RSS、sitemap、MDX、Mermaid 与数学公式（KaTeX）。线上部署在 **GitHub Pages**：<https://shiml20.github.io/myblog/>（生产环境 `base` 为 `/myblog`，见 `astro.config.mjs`）。
+基于 [Astro](https://astro.build/) 的静态双语博客：[默认英文](https://shiml20.github.io/myblog/) · [中文版](https://shiml20.github.io/myblog/zh/)。生产环境 `base` 为 `/myblog`，见 `astro.config.mjs`。
 
 ## 本地开发
 
@@ -18,6 +18,21 @@ npm run dev
 | `npm run dev` | 本地开发 |
 | `npm run build` | 构建到 `dist/` |
 | `npm run preview` | 本地预览生产构建 |
+
+## 写一篇新文章
+
+在仓库根目录运行以下命令。两种语言共用一个 slug，已有文章不会被覆盖：
+
+```sh
+npm run draft -- attention-budget "我如何给 AI 分配注意力"
+npm run draft -- attention-budget "How I Budget My Attention" essay en
+npm run draft -- reading-notes "本周阅读笔记" note
+```
+
+1. 中文稿在 `src/content/blog/`，英文稿在其 `en/` 子目录。只发布一种语言时，两版都显示可用原文并标明语言，不会自动翻译。
+2. 运行 `npm run dev`，访问 `/blog/attention-budget/` 和 `/zh/blog/attention-budget/` 分别预览英文与中文。`draft: true` 不会进入生产页面或站点地图。
+3. 两版分别填写 `description` 和 `tags`，使用相同的 `YYYY-MM-DD` 发布日期。封面可选，路径相对于文章文件。
+4. 改为 `draft: false` 后运行 `npm run build` 检查。归档和主题自动更新。未来日期不会自动延迟发布。
 
 ## 部署
 

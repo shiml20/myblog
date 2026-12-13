@@ -4,22 +4,26 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'a'>;
 
 const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const normalizedHref = href?.toString().replace(import.meta.env.BASE_URL, '') ?? '/';
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = normalizedHref === pathname || normalizedHref === '/' + (subpath?.[0] || '');
+const section = (path: string) => path.slice(import.meta.env.BASE_URL.length).split('/').find(segment => segment && segment !== 'zh');
+const isActive = section(Astro.url.pathname) === section(String(href));
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} data-astro-prefetch="viewport" {...props}>
+<a href={href} class={className} aria-current={isActive ? 'location' : undefined} data-astro-prefetch="viewport" {...props}>
 	<slot />
 </a>
 <style>
 	a {
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
+		min-height: 46px;
+		font-size: 1rem;
+		color: var(--ink);
 		text-decoration: none;
 	}
-	a.active {
-		font-weight: bolder;
+	a[aria-current], a:hover {
+		color: var(--accent);
 		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: .55rem;
 	}
 </style>

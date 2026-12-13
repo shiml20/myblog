@@ -3,8 +3,8 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import FallbackImage from '../assets/blog-placeholder-2.jpg';
-import { FAVICON_VERSION, SITE_TITLE, toInternalPath } from '../consts';
+import FallbackImage from '../assets/thinking.svg';
+import { FAVICON_VERSION, siteFor, toInternalPath } from '../consts';
 
 interface Props {
 	title: string;
@@ -13,6 +13,8 @@ interface Props {
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const { alternate, zh } = siteFor(Astro.url);
+const translatedURL = new URL(alternate, Astro.site);
 
 const { title, description, image = FallbackImage } = Astro.props;
 
@@ -24,21 +26,10 @@ const faviconHref = `${toInternalPath('/favicon.svg')}?v=${FAVICON_VERSION}`;
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href={faviconHref} />
 <link rel="sitemap" href={toInternalPath('/sitemap-index.xml')} />
-<link
-	rel="alternate"
-	type="application/rss+xml"
-	title={SITE_TITLE}
-	href={new URL(toInternalPath('/rss.xml'), Astro.site)}
-/>
+<link rel="alternate" hreflang="en" href={zh ? translatedURL : canonicalURL} />
+<link rel="alternate" hreflang="zh-CN" href={zh ? canonicalURL : translatedURL} />
+<link rel="alternate" hreflang="x-default" href={zh ? translatedURL : canonicalURL} />
 <meta name="generator" content={Astro.generator} />
-
-<!-- Display CJK for homepage hero (Noto Serif SC); swap improves LCP vs blocking CSS -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-	rel="stylesheet"
-	href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&family=Source+Serif+4:wght@600;700&display=swap"
-/>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

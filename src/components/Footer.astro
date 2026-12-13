@@ -1,72 +1,34 @@
 ---
 const today = new Date();
-import { SITE_MAIN_URL, toInternalPath } from '../consts';
+import { SITE_MAIN_URL, siteFor } from '../consts';
+const { zh, href } = siteFor(Astro.url);
 ---
 
 <footer>
 	<div class="footer-inner">
-		<div class="brand">
-			<p class="name">熵减心流</p>
-			<p>Researching human-AI workflows since {today.getFullYear()}.</p>
-		</div>
 		<div>
-			<p class="label">Topics</p>
-			<p>Workflow / AI / Systems / Knowledge</p>
+			<span>© {today.getFullYear()} Minglei Shi</span>
+			<p>{zh ? '感谢 ' : 'Design inspiration: '}<a href="https://epoch.ai/latest" lang="en">Epoch AI</a>{zh ? ' 提供设计灵感。' : '.'}</p>
 		</div>
-		<div>
-			<p class="label">Elsewhere</p>
-			<p>
-				<a href={SITE_MAIN_URL} target="_blank" rel="noopener noreferrer">Main Site</a>
-				<span>/</span>
-				<a href={toInternalPath('/rss.xml')}>RSS</a>
-			</p>
-		</div>
+		<nav aria-label={zh ? '页脚' : 'Footer'}>
+			<a href={href('now/')}>{zh ? '近况' : 'Now'}</a>
+			<a href={href('themes/')}>{zh ? '主题' : 'Topics'}</a>
+			<a href={SITE_MAIN_URL}>{zh ? '个人主页' : 'Homepage'} ↗</a>
+		</nav>
 	</div>
 </footer>
 <style>
-	footer {
-		padding: 2.8em 1em 6em;
-		background: transparent;
-		color: rgb(var(--gray));
-		border-top: 1px solid var(--hairline);
-		font-family: var(--font-sans-zh);
-	}
+	footer { border-top: 1px solid var(--hairline); color: rgb(var(--gray)); }
+	.footer-inner, nav { display: flex; flex-wrap: wrap; gap: 1.4rem; }
 	.footer-inner {
-		width: min(var(--home-width), 100%);
-		margin: 0 auto;
-		display: grid;
-		grid-template-columns: minmax(0, 1.3fr) minmax(180px, 0.8fr) minmax(160px, 0.6fr);
-		gap: 1.5rem;
+		width: var(--wide);
+		margin: auto;
+		padding: 2rem 0 3rem;
+		justify-content: space-between;
+		font-size: .9rem;
 	}
-	p {
-		margin: 0.2em 0;
-		font-size: var(--text-caption);
-		line-height: 1.65;
-	}
-	.name {
-		color: rgb(var(--black));
-		font-size: 1.1rem;
-		font-weight: 800;
-		letter-spacing: -0.03em;
-	}
-	.label {
-		color: var(--accent-dark);
-		font-size: var(--text-meta);
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-	a {
-		color: var(--accent-dark);
-		text-underline-offset: 0.2em;
-	}
-	span {
-		margin: 0 0.35rem;
-		color: rgba(var(--gray), 0.7);
-	}
-	@media (max-width: 720px) {
-		.footer-inner {
-			grid-template-columns: 1fr;
-		}
-	}
+	a { text-decoration: none; color: inherit; }
+	p { margin: .35rem 0 0; font-size: .82rem; }
+	p a { text-decoration: underline; }
+	a:hover { text-decoration: underline; color: var(--accent); }
 </style>
