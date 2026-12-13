@@ -1,15 +1,17 @@
 @import 'katex/dist/katex.min.css';
 
 :root {
-	--accent: #a23f25;
-	--accent-dark: #742e1c;
-	--accent-warm: var(--accent);
-	--black: 28, 33, 38;
+	/* Violet Mist: graphite text, muted iris for links and interaction. */
+	--accent: #7056a1;
+	--accent-dark: #533f7d;
+	--selection: #e6dff3;
+	--black: 48, 43, 67;
 	--ink: rgb(var(--black));
-	--gray: 97, 98, 98;
-	--gray-dark: 53, 56, 60;
-	--paper: #fcfbf8;
-	--surface: #f3f1ec;
+	--title-ink: var(--ink);
+	--gray: 113, 109, 128;
+	--gray-dark: 56, 55, 64;
+	--paper: #fafafc;
+	--surface: #f3f2f7;
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	--font-serif-zh:
 		'Iowan Old Style', Georgia, 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong',
@@ -44,8 +46,12 @@
 	--page-padding-y: 3rem;
 	--list-gap: 1.4rem;
 	--section-gap: 2.4rem;
-	--hairline: #d9d8d2;
-	--hairline-soft: #e9e7e2;
+	--hairline: #e6e3ed;
+	--hairline-soft: #eeecf3;
+}
+::selection {
+	color: var(--ink);
+	background: var(--selection);
 }
 body {
 	font-family: var(--font-sans-zh);
@@ -94,6 +100,7 @@ h1, h2, h3 {
 	font-family: var(--font-serif-zh);
 }
 h1 {
+	color: var(--title-ink);
 	font-size: var(--text-h1);
 	line-height: 1.22;
 	letter-spacing: -.015em;
@@ -131,6 +138,7 @@ a:hover {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;

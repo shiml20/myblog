@@ -2,12 +2,16 @@
 name: Minglei Shi
 description: 英文优先的双语个人写作站点
 colors:
-  accent: "#A23F25"
-  accent-dark: "#742E1C"
-  paper: "#FCFBF8"
-  text-primary: "#35383C"
-  text-strong: "#1C2126"
-  border-soft: "#D9D8D2"
+  accent: "#7056A1"
+  accent-dark: "#533F7D"
+  title-ink: "#302B43"
+  paper: "#FAFAFC"
+  surface: "#F3F2F7"
+  selection: "#E6DFF3"
+  text-primary: "#383740"
+  text-strong: "#302B43"
+  text-muted: "#716D80"
+  border-soft: "#E6E3ED"
 typography:
   home-display:
     fontFamily: "Iowan Old Style, Georgia, Source Han Serif SC, Noto Serif SC, Songti SC, serif"
@@ -79,10 +83,10 @@ components:
     typography: "{typography.meta}"
     padding: "1em 0.5em"
   list-item:
-    textColor: "{colors.text-primary}"
+    textColor: "{colors.title-ink}"
     typography: "{typography.item-h3}"
   meta-line:
-    textColor: "{colors.text-primary}"
+    textColor: "{colors.text-muted}"
     typography: "{typography.meta}"
 ---
 
@@ -92,7 +96,8 @@ components:
 
 参考 [Epoch AI Latest](https://epoch.ai/latest) 的阅读顺序。读者可以在首屏看到最近写了什么，也可以沿着同一主题回看旧文。
 
-- 默认英语，中文位于 `/zh/`。作者署名与语言切换留在导航栏，切换时保留当前页面。用纸白色、墨色衬线字和小面积朱红色引导阅读。
+- 默认英语，中文位于 `/zh/`。作者署名与语言切换留在导航栏，切换时保留当前页面。
+- 雾紫灰（Violet Mist）：雾白纸面、墨紫标题、石墨灰正文。灰调鸢尾紫用于标签和链接，悬停或键盘聚焦时标题变为深紫。日期与阅读时长用薰衣草灰，分隔线用淡雾紫。
 - 首页和归档共享 `PostIndex.astro`。主题和搜索跟随页标题，文章使用单栏列表和细线分隔，无通栏宣传图。灵感来源放在页脚。
 - 首页条目包含日期、主题、标题、摘要和阅读时长。封面可选，缺图时让文字自然展开。每次显示 8 篇，筛选作用于全部公开文章。
 - 归档按年分组，不加载封面。文章详情页先展示标题与摘要，再展示插图。正文使用中文衬线字体，宽度不超过 720px。

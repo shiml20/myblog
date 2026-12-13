@@ -44,9 +44,9 @@ for (const entry of posts) {
 						<a href={href(`blog/${slug}/`)}>
 							<div class="summary">
 								<div class="meta">
-									{(data.series || data.tags[0]) && <span>{data.series || data.tags[0]}</span>}
+									{(data.series || data.tags[0]) && <span class="topic">{data.series || data.tags[0]}</span>}
 									<FormattedDate date={data.pubDate} locale={lang} />
-									{!archive && ` · ${readingMinutes(body)} ${zh ? '分钟' : 'min read'}`}
+									{!archive && <span class="duration">{readingMinutes(body)}&nbsp;{zh ? '分钟' : 'min read'}</span>}
 									{textLang !== lang && (zh ? ' · 英文' : ' · Chinese')}
 								</div>
 								{archive ? <h3 lang={textLang}>{data.title}</h3> : <h2 lang={textLang}>{data.title}</h2>}
@@ -171,10 +171,19 @@ for (const entry of posts) {
 		color: rgb(var(--gray));
 		font-size: .875rem;
 	}
-	.meta span { color: var(--accent); font-weight: 550; }
-	.meta span::after { content: '·'; margin-left: .6rem; color: rgb(var(--gray)); }
-	.summary :is(h2,h3) { font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.25; margin: .75rem 0; font-weight: 600; }
-	article a:hover :is(h2,h3) { color: var(--accent); }
+	.topic { color: var(--accent); font-weight: 600; }
+	.topic::after, .duration::before { content: '·'; color: rgb(var(--gray)); }
+	.topic::after { margin-left: .6rem; }
+	.duration::before { margin-right: .6rem; }
+	.summary :is(h2,h3) {
+		color: var(--title-ink);
+		font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+		line-height: 1.25;
+		margin: .75rem 0;
+		font-weight: 600;
+		transition: color 180ms var(--ease-out);
+	}
+	article a:is(:hover, :focus-visible) :is(h2,h3) { color: var(--accent-dark); }
 	.summary p { font-size: 1rem; line-height: 1.8; margin: 0; }
 	.thumbnail { width: 29%; flex: none; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
 	.archive article a { padding: 1.25rem 0; }

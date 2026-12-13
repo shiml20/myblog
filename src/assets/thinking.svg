@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="720" height="480">
   <defs>
     <pattern id="dots" patternUnits="userSpaceOnUse" width="9" height="9">
-      <circle cx="4.5" cy="4.5" r="2.4" fill="#15424d"/>
+      <circle cx="4.5" cy="4.5" r="2.4" fill="#524867"/>
     </pattern>
     <pattern id="ink" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(36)">
-      <rect width="3.5" height="6" fill="#143947"/>
+      <rect width="3.5" height="6" fill="#533f7d"/>
     </pattern>
     <path id="profile" d="M0 480Q0 433 109 398C153 384 162 362 149 337C129 302 90 282 91 193C92 91 174 43 264 53C346 62 383 123 379 187L406 242Q412 254 380 256L377 272L367 280L376 291L369 302C372 339 354 343 299 335Q268 346 289 400L374 480Z"/>
   </defs>
-  <rect width="720" height="480" fill="#e1ebee"/>
-  <circle cx="527" cy="144" r="71" fill="#ff774c"/>
+  <rect width="720" height="480" fill="#e6e3ed"/>
+  <circle cx="527" cy="144" r="71" fill="#947cbf"/>
   <use href="#profile" fill="url(#ink)" transform="translate(-48 0)"/>
-  <use href="#profile" fill="#153c49"/>
+  <use href="#profile" fill="#302b43"/>
   <use href="#profile" transform="translate(802 78) scale(-.84 .84)" fill="url(#dots)"/>
-  <g fill="none" stroke="#78e5c8" stroke-width="2.2">
+  <g fill="none" stroke="#c9c1df" stroke-width="2.2">
     <circle cx="230" cy="188" r="81"/>
     <circle cx="230" cy="188" r="68"/>
     <circle cx="230" cy="188" r="55"/>
     <circle cx="230" cy="188" r="42"/>
     <circle cx="230" cy="188" r="29"/>
   </g>
-  <circle cx="230" cy="188" r="15" fill="#88efd0"/>
-  <path d="M230 188L527 144" stroke="#ff774c" stroke-width="3"/>
-  <circle cx="527" cy="144" r="7" fill="#153c49"/>
+  <circle cx="230" cy="188" r="15" fill="#e6e3ed"/>
+  <path d="M230 188L527 144" stroke="#947cbf" stroke-width="3"/>
+  <circle cx="527" cy="144" r="7" fill="#302b43"/>
 </svg>
