@@ -78,7 +78,7 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
 		<Header />
 		<main>
 			<h1>{zh ? '主题' : 'Topics'}</h1>
-			<p class="intro">{zh ? '按主题浏览已发表的文章。' : 'Browse essays by subject.'}</p>
+			<p class="intro">{zh ? '按主题浏览已发表的文章。' : 'Browse writing by subject.'}</p>
 			{
 				tags.length === 0 ? (
 					<p class="empty">{zh ? '暂时没有公开主题。' : 'No topics yet.'}</p>
@@ -87,7 +87,7 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
 						{tags.map(([tag, taggedPosts]) => (
 							<section class="group">
 								<h2>#{tag}</h2>
-								<p class="count">{taggedPosts.length} {zh ? '篇' : taggedPosts.length === 1 ? 'essay' : 'essays'}</p>
+								<p class="count">{taggedPosts.length} {zh ? '篇' : taggedPosts.length === 1 ? 'post' : 'posts'}</p>
 								<ul>
 									{taggedPosts.map(({ post, slug }) => (
 										<li>

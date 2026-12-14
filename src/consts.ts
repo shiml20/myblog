@@ -24,7 +24,7 @@ export function siteFor(url: URL) {
 	return {
 		zh, href, alternate, route,
 		lang: zh ? 'zh-CN' : 'en',
-		description: zh ? '史明磊关于人工智能、思考与协作的随笔。'
-			: 'Essays by Minglei Shi on AI, attention, and how we work together.',
+		description: zh ? '史明磊关于人工智能、思考与协作的随笔、实验和笔记。'
+			: 'Essays, experiments and notes by Minglei Shi on AI, attention, and how we work together.',
 	};
 }

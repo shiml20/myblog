@@ -2,12 +2,14 @@
 import { Image } from 'astro:assets';
 import { siteFor } from '../consts';
 import { postsFor, readingMinutes } from '../lib/posts';
+import { kinds, kindLabels } from '../lib/kinds';
 import FormattedDate from './FormattedDate.astro';
 
 interface Props { archive?: boolean }
 const { archive = false } = Astro.props;
 const { zh, lang, href } = siteFor(Astro.url);
 const posts = await postsFor(zh);
+const labels = kindLabels(zh);
 const topics = new Map<string, number>();
 const groups = new Map<string, typeof posts>();
 for (const entry of posts) {
@@ -21,7 +23,7 @@ for (const entry of posts) {
 
 <div class:list={['index', { archive }]}>
 	<div class="toolbar">
-		<h1>{archive ? (zh ? '归档' : 'Archive') : (zh ? '随笔' : 'Essays')}</h1>
+		<h1>{archive ? (zh ? '归档' : 'Archive') : (zh ? '文章' : 'Writing')}</h1>
 		<form id="topics" role="search">
 			<select name="topic" aria-label={zh ? '文章主题' : 'Topic'}>
 				<option value="">{zh ? '全部主题' : 'All topics'}</option>
@@ -29,28 +31,38 @@ for (const entry of posts) {
 					<option value={topic}>{topic} ({count})</option>
 				))}
 			</select>
-			<input type="search" id="post-search" name="q" aria-label={zh ? '搜索文章' : 'Search essays'}
+			<input type="search" id="post-search" name="q" aria-label={zh ? '搜索文章' : 'Search posts'}
 				placeholder={zh ? '搜索文章' : 'Search'} />
 		</form>
 	</div>
+	<fieldset class="kinds">
+		<legend class="sr-only">{zh ? '文章类型' : 'Filter by format'}</legend>
+		{(['', ...kinds] as const).map(kind => (
+			<label>
+				<input type="radio" name="kind" form="topics" value={kind} checked={!kind} class="sr-only" />
+				<span>{kind ? labels[kind] : zh ? '全部' : 'All'}</span>
+			</label>
+		))}
+	</fieldset>
 	<div class="results">
 		<p class="sr-only" role="status" id="result-count"></p>
 		{[...groups].map(([heading, entries]) => (
 			<section class="group">
 				{heading && <h2>{heading}</h2>}
 				{entries.map(({ post: { data, body }, slug, lang: textLang }) => (
-					<article data-tags={JSON.stringify(data.tags)}
-						data-search={[data.title, data.description, data.series, ...data.tags].join(' ')}>
+					<article data-kind={data.kind} data-tags={JSON.stringify(data.tags)}
+						data-search={[data.title, data.description, data.takeaway, data.series, ...data.tags].join(' ')}>
 						<a href={href(`blog/${slug}/`)}>
 							<div class="summary">
 								<div class="meta">
-									{(data.series || data.tags[0]) && <span class="topic">{data.series || data.tags[0]}</span>}
+									<span class="topic">{labels[data.kind]}</span>
+									{(data.series || data.tags[0]) && <span class="subject">{data.series || data.tags[0]}</span>}
 									<FormattedDate date={data.pubDate} locale={lang} />
 									{!archive && <span class="duration">{readingMinutes(body)}&nbsp;{zh ? '分钟' : 'min read'}</span>}
 									{textLang !== lang && (zh ? ' · 英文' : ' · Chinese')}
 								</div>
 								{archive ? <h3 lang={textLang}>{data.title}</h3> : <h2 lang={textLang}>{data.title}</h2>}
-								{!archive && data.description && <p lang={textLang}>{data.description}</p>}
+								{!archive && (data.description || data.takeaway) && <p lang={textLang}>{data.description || data.takeaway}</p>}
 							</div>
 							{!archive && data.heroImage && (
 								<Image src={data.heroImage} alt="" width={540} class="thumbnail" />
@@ -60,10 +72,12 @@ for (const entry of posts) {
 				))}
 			</section>
 		))}
-		{!posts.length && <p>{zh ? '还没有公开文章。' : 'No essays yet.'}</p>}
-		{!archive && <button id="more" type="button" hidden>{zh ? '显示更多文章 ↓' : 'More essays ↓'}</button>}
+		{!posts.length && <p>{zh ? '还没有公开文章。' : 'No posts yet.'}</p>}
+		{!archive && <button id="more" type="button" hidden>{zh ? '显示更多文章 ↓' : 'More posts ↓'}</button>}
 		<div id="empty" hidden>
-			<p>{zh ? '没有符合条件的文章。' : 'No matching essays.'}</p>
+			<p>{zh ? '没有符合条件的文章。' : 'No matching posts.'}</p>
+			<p data-empty="experiment" hidden>{zh ? '还没有公开实验。这里将记录研究问题、对照实验与未解决的疑点。' : 'No published experiments yet. This is where I’ll document questions, comparisons and open problems.'}</p>
+			<p data-empty="note" hidden>{zh ? '还没有公开笔记。这里将收录简短的研究观察和阅读记录。' : 'No published notes yet. This space is for short observations and reading notes.'}</p>
 			<button type="button">{zh ? '清除搜索与筛选' : 'Clear filters'}</button>
 		</div>
 	</div>
@@ -78,6 +92,8 @@ for (const entry of posts) {
 	let limit = more ? pageSize : Infinity;
 	const status = document.querySelector<HTMLElement>('#result-count')!;
 	const url = new URL(location.href);
+	const languageSwitch = document.querySelector<HTMLAnchorElement>('a.switch')!;
+	const formats = document.querySelectorAll<HTMLInputElement>('input[name="kind"]');
 	const articles = Array.from(document.querySelectorAll<HTMLElement>('article[data-tags]'), (node) => ({
 		node, tags: JSON.parse(node.dataset.tags!) as string[], text: node.dataset.search!.toLowerCase(),
 	}));
@@ -85,10 +101,12 @@ for (const entry of posts) {
 	function filter(updateUrl = true, resetLimit = true) {
 		if (more && resetLimit) limit = pageSize;
 		const query = search.value.trim().toLowerCase();
-		const topic = String(new FormData(topics).get('topic') || '');
+		const values = new FormData(topics);
+		const topic = String(values.get('topic') || '');
+		const kind = String(values.get('kind') || '');
 		let count = 0;
 		for (const { node, tags, text } of articles) {
-			const matches = text.includes(query) && (!topic || tags.includes(topic));
+			const matches = (!kind || node.dataset.kind === kind) && text.includes(query) && (!topic || tags.includes(topic));
 			if (matches) count++;
 			node.hidden = !matches || count > limit;
 		}
@@ -98,8 +116,14 @@ for (const entry of posts) {
 		}
 		status.textContent = document.documentElement.lang === 'en' ? `Results: ${count}` : `找到 ${count} 篇文章`;
 		empty.hidden = count !== 0 || !articles.length;
+		const message = !query && !topic && (kind === 'experiment' || kind === 'note') ? kind : '';
+		for (const line of empty.querySelectorAll('p')) line.hidden = (line.dataset.empty ?? '') !== message;
+		const alternate = new URL(languageSwitch.href);
+		if (kind) alternate.searchParams.set('kind', kind);
+		else alternate.searchParams.delete('kind');
+		languageSwitch.href = alternate.href;
 		if (updateUrl) {
-			for (const [key, value] of [['q', search.value.trim()], ['topic', topic]]) {
+			for (const [key, value] of [['q', search.value.trim()], ['topic', topic], ['kind', kind]]) {
 				if (value) url.searchParams.set(key, value);
 				else url.searchParams.delete(key);
 			}
@@ -108,6 +132,10 @@ for (const entry of posts) {
 	}
 
 	search.value = url.searchParams.get('q') ?? '';
+	for (const radio of formats) {
+		if (radio.value === url.searchParams.get('kind')) radio.checked = true;
+		radio.addEventListener('change', () => filter());
+	}
 	for (const option of topics.querySelectorAll('option')) {
 		if (option.value === url.searchParams.get('topic')) option.selected = true;
 	}
@@ -135,7 +163,23 @@ for (const entry of posts) {
 
 <style>
 	.toolbar, form { display: flex; align-items: center; gap: 1rem; }
-	.toolbar { justify-content: space-between; flex-wrap: wrap; padding: 1rem 0 1.6rem; }
+	.toolbar { justify-content: space-between; flex-wrap: wrap; padding: 1rem 0; }
+	.kinds {
+		border: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		gap: clamp(.85rem, 3vw, 2rem);
+		flex-wrap: wrap;
+		font-size: clamp(.875rem, 3vw, 1rem);
+		color: rgb(var(--gray));
+	}
+	.kinds span { display: block; padding: .55rem 0; cursor: pointer; border-bottom: 2px solid transparent; }
+	.kinds input:checked + span { color: var(--accent-dark); border-color: var(--accent); }
+	.kinds input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+	.kinds span:hover { color: var(--accent); }
+	.archive .results, #empty { padding-top: 1.5rem; }
+	#empty p { font-size: 1rem; }
 	h1 { font-weight: 500; font-size: clamp(2.5rem, 6vw, 3.75rem); margin: 0; }
 	input, select {
 		background: transparent;
@@ -172,8 +216,8 @@ for (const entry of posts) {
 		font-size: .875rem;
 	}
 	.topic { color: var(--accent); font-weight: 600; }
-	.topic::after, .duration::before { content: '·'; color: rgb(var(--gray)); }
-	.topic::after { margin-left: .6rem; }
+	.topic::after, .subject::after, .duration::before { content: '·'; color: rgb(var(--gray)); }
+	.topic::after, .subject::after { margin-left: .6rem; }
 	.duration::before { margin-right: .6rem; }
 	.summary :is(h2,h3) {
 		color: var(--title-ink);

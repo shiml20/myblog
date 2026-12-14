@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { kinds } from './lib/kinds';
 
 const blog = defineCollection({
 	// Load Markdown and MDX files in the `src/content/blog/` directory.
@@ -9,7 +10,13 @@ const blog = defineCollection({
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
+			kind: z.enum(kinds).default('essay'),
 			description: z.string(),
+			takeaway: z.string().optional(),
+			updates: z.array(z.object({
+				date: z.coerce.date(),
+				note: z.string().min(1),
+			})).default([]),
 			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),

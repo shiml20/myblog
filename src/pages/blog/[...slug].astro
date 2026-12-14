@@ -12,10 +12,10 @@ export async function getStaticPaths() {
 }
 type Props = Awaited<ReturnType<typeof postsFor>>[number];
 
-const { post, lang } = Astro.props;
-const { Content } = await render(post);
+const { post, slug, lang } = Astro.props;
+const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data} body={post.body} textLang={lang}>
+<BlogPost {...post.data} articleSlug={slug} body={post.body} textLang={lang} headings={headings}>
 	<Content />
 </BlogPost>

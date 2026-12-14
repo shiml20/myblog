@@ -1,0 +1,43 @@
+---
+interface Props {
+	title: string;
+	unit?: string;
+	rows: { label: string; value: number; detail: string }[];
+}
+const { title, unit = '', rows } = Astro.props;
+if (!rows.length || rows.some(row => !Number.isFinite(row.value) || row.value < 0 || !row.detail?.trim())) {
+	throw new Error(`Comparison requires non-negative finite values and a detail for each row: ${title}`);
+}
+const max = Math.max(...rows.map(row => row.value)) || 1;
+---
+<figure>
+	<figcaption>{title}</figcaption>
+	{rows.map(({label, value, detail}) => (
+		<details>
+			<summary>
+				<span>{label}</span>
+				<span class="track" aria-hidden="true"><span style={{ width: `${100 * value / max}%` }}></span></span>
+				<strong>{value}{unit}</strong>
+			</summary>
+			<p>{detail}</p>
+		</details>
+	))}
+	{Astro.slots.has('default') && <div class="caption"><slot /></div>}
+</figure>
+<style>
+	figure { font: .925rem/1.5 var(--font-sans-zh); margin: 2rem 0; }
+	figcaption { margin-bottom: .85rem; color: var(--ink); font-weight: 600; font-size: 1.05rem; }
+	summary {
+		display: grid; align-items: center; gap: .8rem; grid-template-columns: 30% 1fr 22%;
+		cursor: pointer; min-height: 44px;
+	}
+	summary::-webkit-details-marker { display: none; }
+	summary::marker { content: ''; }
+	summary > span:first-child::before { content: '+ '; color: var(--accent); }
+	details[open] summary > span:first-child::before { content: '− '; }
+	.track { background: var(--surface); }
+	.track span { display: block; height: .8rem; background: var(--accent); }
+	summary:hover .track span, details[open] .track span { background: var(--accent-dark); }
+	strong { text-align: right; font-variant-numeric: tabular-nums; }
+	details p, .caption { color: rgb(var(--gray)); margin: .4rem 0 .8rem; }
+</style>

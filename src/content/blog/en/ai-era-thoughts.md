@@ -7,6 +7,8 @@ tags:
   - Humans and AI
 ---
 
+## Starting assumptions
+
 I start with a few assumptions about thinking in the age of AI:
 
 - AI can change the way we produce things and improve people’s lives.
@@ -22,6 +24,8 @@ These assumptions play much the same role as axioms in mathematics. In the langu
 
 AI systems have their own constitutions, too. People shape them around a set of values. Consider [Anthropic’s constitution for Claude](https://www.anthropic.com/constitution) and [OpenAI’s approach to the Model Spec](https://openai.com/index/our-approach-to-the-model-spec/). The details vary, but the broad goals include safety, fairness, usefulness, and serving human interests.
 
+## Three ways to see AI
+
 For now, I see three ways to understand our relationship with AI.
 
 First, AI can be a kind of second self. What I know and how I interact with an AI together shape the relationship between us. The same goes for an organization. From this perspective, the two sides stand on equal footing.
@@ -29,6 +33,8 @@ First, AI can be a kind of second self. What I know and how I interact with an A
 Second, AI is a tool that extends our ability to think and act. Here, the human takes the lead, using AI to see the world more clearly and change it.
 
 Third, the perspectives built into an AI can guide us. What happens if the AI takes the initiative? A person could act on its behalf in the physical world, extending the reach of its reasoning and actions. In that framing, the usual roles are reversed.
+
+## Time and attention
 
 Once I started thinking of a person and an AI as a pair, I realized just how much of our time and attention AI might come to occupy.
 

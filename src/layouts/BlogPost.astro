@@ -1,20 +1,36 @@
 ---
 import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
+import ArticleContents from '../components/ArticleContents.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE, siteFor } from '../consts';
 import { readingMinutes } from '../lib/posts';
+import { kindLabels } from '../lib/kinds';
 
 type Props = CollectionEntry<'blog'>['data'] & {
+	articleSlug: string;
 	body?: string;
 	textLang: string;
+	headings: MarkdownHeading[];
 };
 
-const { title, description, pubDate, updatedDate, heroImage, tags, body, textLang } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, articleSlug, tags, body, textLang } = Astro.props;
 const { zh, lang, href } = siteFor(Astro.url);
+const { kind, takeaway, updates, headings } = Astro.props;
+const revisions = [...updates].sort((a, b) => b.date.getTime() - a.date.getTime());
+const lastUpdate = [updatedDate, revisions[0]?.date].filter((date): date is Date => Boolean(date))
+	.sort((a, b) => b.getTime() - a.getTime())[0];
+const year = pubDate.getUTCFullYear();
+const citation = `@misc{shi${year}${articleSlug.replace(/[^a-z0-9]/gi, '')},
+  author = {Shi, Minglei},
+  title = {${title.replace(/[&%$#_{}]/g, '\\$&')}},
+  year = {${year}},
+  url = {${new URL(Astro.url.pathname, Astro.site).href}}
+}`;
 ---
 
 <!doctype html>
@@ -54,6 +70,17 @@ const { zh, lang, href } = siteFor(Astro.url);
 			.back:hover, .topic:hover { text-decoration: underline; }
 			.back { display: inline-block; margin-bottom: 3rem; }
 			.summary { margin: 0 0 1.35rem; font-size: 1.08rem; }
+			.takeaway { font-size: 1rem; margin: 0 0 1rem; }
+			.takeaway strong { color: var(--accent-dark); }
+			.prose :global(h2[id]) { scroll-margin-top: 5rem; }
+			.supplement {
+				border-top: 1px solid var(--hairline);
+				padding-block: 1rem; font-size: .95rem;
+			}
+			summary { cursor: pointer; color: var(--accent-dark); font-weight: 600; }
+			.supplement p { margin: .8rem 0 0; }
+			.supplement pre { margin-top: 1rem; font-size: .82rem; }
+			article:has(.supplement) + .back { margin-top: 1.4rem; }
 			.date {
 				margin: 0;
 				color: rgb(var(--gray));
@@ -85,17 +112,20 @@ const { zh, lang, href } = siteFor(Astro.url);
 		<main>
 			<article>
 				<header class="title-block">
-					{tags[0] && <a class="topic" href={`${href('blog/')}?topic=${encodeURIComponent(tags[0])}`}>{tags[0]}</a>}
+					{Astro.props.draft && <p class="date">{zh ? '本地草稿 · 不会发布' : 'Local draft · Not published'}</p>}
+					<a class="topic" href={`${href()}?kind=${kind}`}>{kindLabels(zh)[kind]}</a>
+					{tags[0] && <> · <a class="topic" href={`${href('blog/')}?topic=${encodeURIComponent(tags[0])}`}>{tags[0]}</a></>}
 					<h1 lang={textLang}>{title}</h1>
 					{description && <p class="summary" lang={textLang}>{description}</p>}
+					{takeaway && <p class="takeaway"><strong>{zh ? '一句话结论：' : 'Takeaway: '}</strong><span lang={textLang}>{takeaway}</span></p>}
 					<p class="date">
 						<FormattedDate date={pubDate} locale={lang} /> · {readingMinutes(body)} {zh ? '分钟' : 'min read'}
 						{textLang !== lang && (zh ? ' · 暂仅提供英文原文' : ' · Available in Chinese only')}
 					</p>
 					{
-						updatedDate && (
+						lastUpdate && (
 							<p class="last-updated-on">
-								{zh ? '更新于' : 'Updated'} <FormattedDate date={updatedDate} locale={lang} />
+								{zh ? '更新于' : 'Updated'} <FormattedDate date={lastUpdate} locale={lang} />
 							</p>
 						)
 					}
@@ -105,11 +135,24 @@ const { zh, lang, href } = siteFor(Astro.url);
 						<Image width={720} src={heroImage} alt="" />
 					</div>
 				)}
+				<ArticleContents headings={headings} zh={zh} />
 				<div class="prose" lang={textLang}>
 					<slot />
 				</div>
+				{revisions.length > 0 && (
+					<details class="supplement">
+						<summary>{zh ? '更新记录' : 'Revision history'}</summary>
+						{revisions.map(({date, note}) => <p><FormattedDate date={date} locale={lang} /> · {note}</p>)}
+					</details>
+				)}
+				{kind === 'experiment' && (
+					<details class="supplement">
+						<summary>{zh ? '引用这篇实验记录' : 'Cite this experiment'} · BibTeX</summary>
+						<pre><code>{citation}</code></pre>
+					</details>
+				)}
 			</article>
-			<a class="back" href={href('blog/')}>← {zh ? '浏览全部文章' : 'All essays'}</a>
+			<a class="back" href={href('blog/')}>← {zh ? '浏览全部文章' : 'All posts'}</a>
 		</main>
 		<Footer />
 		<script>

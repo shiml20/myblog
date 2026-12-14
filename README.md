@@ -27,12 +27,22 @@ npm run dev
 npm run draft -- attention-budget "我如何给 AI 分配注意力"
 npm run draft -- attention-budget "How I Budget My Attention" essay en
 npm run draft -- reading-notes "本周阅读笔记" note
+npm run draft -- agent-tools "工具是否改变了结果？" experiment
+npm run draft -- agent-tools "Do Tools Change the Outcome?" experiment en
 ```
 
 1. 中文稿在 `src/content/blog/`，英文稿在其 `en/` 子目录。只发布一种语言时，两版都显示可用原文并标明语言，不会自动翻译。
 2. 运行 `npm run dev`，访问 `/blog/attention-budget/` 和 `/zh/blog/attention-budget/` 分别预览英文与中文。`draft: true` 不会进入生产页面或站点地图。
 3. 两版分别填写 `description` 和 `tags`，使用相同的 `YYYY-MM-DD` 发布日期。封面可选，路径相对于文章文件。
 4. 改为 `draft: false` 后运行 `npm run build` 检查。归档和主题自动更新。未来日期不会自动延迟发布。
+
+### 选用写作结构
+
+- `essay`（默认）和 `note` 使用 Markdown，`experiment` 使用 MDX。`kind` 决定栏目，`tags` 表示主题；同一篇译文使用相同的 `kind`。不带 `kind` 的旧稿归入随笔。
+- 两个或更多 `##` 标题会生成吸顶目录。可在 frontmatter 加 `takeaway` 写一句话结论，以及 `updates: [{ date: '2026-12-14', note: '补充对照组' }]` 记录更新。
+- 实验模板已引入 `Question` 与 `Comparison`。问题状态为 `open`、`partial` 或 `answered`；后两者必须填写 `answer`。将可复核的记录放在 `<div slot="record">`，不需要时去掉整个 div。对照图的每行包含 `label`、非负数 `value` 和点击后显示的 `detail`；条长按同图最大值归一。实验页自动生成 BibTeX。
+- **草稿不生成公开页面，但提交到公开仓库的源文件仍可见。**
+- `writing.json` 由构建自动生成，供个人主页读取最新三篇公开文章，英文优先，不包含正文或草稿。主页和博客独立发布时，先发布博客即可。
 
 ## 部署
 

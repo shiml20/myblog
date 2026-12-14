@@ -1,5 +1,6 @@
 ---
 title: ''
+kind: essay
 description: ''
 pubDate: '2026-05-09'
 tags: []

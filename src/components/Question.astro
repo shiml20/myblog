@@ -1,0 +1,40 @@
+---
+import { siteFor } from '../consts';
+interface Props {
+	title: string;
+	answer?: string;
+	status?: 'open' | 'partial' | 'answered';
+}
+const { zh } = siteFor(Astro.url);
+const { title, answer, status = 'open' } = Astro.props;
+const labels = zh
+	? { open: '待验证', partial: '部分回答', answered: '已有结论' }
+	: { open: 'Open', partial: 'Partly answered', answered: 'Answered' };
+if (!Object.hasOwn(labels, status) || (status !== 'open' && !answer?.trim())) {
+	throw new Error(`Invalid status or missing answer: ${title}`);
+}
+---
+<section class="question">
+	<span class="status" data-state={status}>{labels[status]}</span>
+	<h3>{title}</h3>
+	{answer && <p class="answer">{answer}</p>}
+	<slot />
+	{Astro.slots.has('record') && (
+		<details>
+			<summary>{zh ? '查看实验记录' : 'Experiment record'}</summary>
+			<slot name="record" />
+		</details>
+	)}
+</section>
+
+<style>
+	.question { margin: 2rem 0; }
+	.status, details { font-family: var(--font-sans-zh); font-size: .91rem; }
+	.status { color: rgb(var(--gray)); font-weight: 600; }
+	.status[data-state="partial"] { color: var(--accent); }
+	.status[data-state="answered"] { color: #236454; }
+	.question h3 { margin: .4rem 0 .7rem; font-size: 1.4rem; }
+	.answer { font-weight: 600; color: var(--ink); }
+	details { border-block: 1px solid var(--hairline); }
+	summary { padding: .7rem 0; cursor: pointer; color: var(--accent-dark); }
+</style>

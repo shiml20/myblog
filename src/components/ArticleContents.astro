@@ -1,0 +1,58 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[]; zh: boolean }
+const { headings, zh } = Astro.props;
+const sections = headings.filter(h => h.depth === 2);
+---
+{sections.length > 1 && (
+	<nav class="contents" aria-label={zh ? '文章目录' : 'On this page'}>
+		{sections.map(({slug, text}) => <a href={`#${slug}`}>{text}</a>)}
+	</nav>
+)}
+
+<script>
+	const nav = document.querySelector<HTMLElement>('nav.contents');
+	if (nav) {
+		const items = Array.from(nav.querySelectorAll('a'), link => ({
+			link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+		}));
+		let active: HTMLAnchorElement | undefined;
+		const update = () => {
+			const cutoff = nav.offsetHeight + 48;
+			let current = items[0].link;
+			for (const { link, heading } of items) {
+				if (heading && heading.getBoundingClientRect().top <= cutoff) current = link;
+			}
+			if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+				current = items[items.length - 1].link;
+			}
+			if (current === active) return;
+			active?.removeAttribute('aria-current');
+			current.setAttribute('aria-current', 'location');
+			active = current;
+			const bounds = current.getBoundingClientRect();
+			const bar = nav.getBoundingClientRect();
+			if (bounds.left < bar.left || bounds.right > bar.right) nav.scrollLeft = current.offsetLeft;
+		};
+		update();
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+	}
+</script>
+
+<style>
+	.contents {
+		position: sticky; top: 0; z-index: 2;
+		display: flex; gap: 1.4rem;
+		overflow-x: auto; background: var(--paper);
+		border-bottom: 1px solid var(--hairline);
+		font-size: .92rem;
+	}
+	a {
+		flex: none; padding: .8rem 0;
+		color: rgb(var(--gray)); text-decoration: none;
+		border-bottom: 2px solid transparent;
+	}
+	a:focus-visible { outline-offset: -2px; }
+	a:hover, a[aria-current] { color: var(--accent-dark); border-color: var(--accent); }
+</style>
